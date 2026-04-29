@@ -39,9 +39,8 @@ button { padding: 10px; margin: 5px; background:#111; color:#0ff; border:1px sol
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
 
 <script>
-const elementData = JSON.parse(``
-
-[{"number":1,"symbol":"H","name":"Hydrogen","mass":"1.008","category":"Nonmetal"},
+const elementData = [
+{"number":1,"symbol":"H","name":"Hydrogen","mass":"1.008","category":"Nonmetal"},
 {"number":2,"symbol":"He","name":"Helium","mass":"4.0026","category":"Noble Gas"},
 {"number":3,"symbol":"Li","name":"Lithium","mass":"6.94","category":"Alkali Metal"},
 {"number":4,"symbol":"Be","name":"Beryllium","mass":"9.0122","category":"Alkaline Earth Metal"},
@@ -158,9 +157,8 @@ const elementData = JSON.parse(``
 {"number":115,"symbol":"Mc","name":"Moscovium","mass":"290","category":"Post-transition Metal"},
 {"number":116,"symbol":"Lv","name":"Livermorium","mass":"293","category":"Post-transition Metal"},
 {"number":117,"symbol":"Ts","name":"Tennessine","mass":"294","category":"Halogen"},
-{"number":118,"symbol":"Og","name":"Oganesson","mass":"294","category":"Noble Gas"}]
-
-`);
+{"number":118,"symbol":"Og","name":"Oganesson","mass":"294","category":"Noble Gas"}
+];
 
 let camera, scene, renderer, controls;
 const objects=[];
