@@ -1,250 +1,467 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-<meta charset="UTF-8">
-<title>3D Periodic Table - Complete</title>
-<style>
-body { margin: 0; overflow: hidden; background: #0b0f1a; font-family: Arial; }
-.element {
-    width: 120px; height: 160px;
-    box-shadow: 0 0 12px rgba(0,255,255,0.6);
-    border: 1px solid rgba(127,255,255,0.25);
-    text-align: center; cursor: pointer;
-    background: rgba(0,0,0,0.85);
-    border-radius: 10px;
-    position: relative;
-}
-.symbol { font-size: 40px; color: #00ffff; margin-top: 20px; }
-.name { font-size: 12px; color: #aaa; }
-.number { position: absolute; top: 10px; left: 10px; font-size: 12px; color: #fff; }
-#menu { position: absolute; top: 20px; width: 100%; text-align: center; z-index: 1; }
-button { padding: 10px; margin: 5px; background:#111; color:#0ff; border:1px solid #0ff; cursor:pointer; }
-#infoPanel { position:absolute; right:0; top:0; width:300px; height:100%; background:#111; color:#fff; padding:20px; display:none; overflow:auto; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Periodic Table - Advanced Edition</title>
+    <style>
+        :root {
+            --primary: #00ffff;
+            --bg-dark: #050505;
+            --card-bg: rgba(0, 15, 25, 0.9);
+            --sidebar-bg: rgba(0, 10, 20, 0.98);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Navigation Menu */
+        #menu {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+        }
+
+        button {
+            color: var(--primary);
+            background: transparent;
+            border: 1px solid var(--primary);
+            padding: 10px 18px;
+            margin: 0 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover, button.active {
+            background-color: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Element Tile */
+        .element {
+            width: 130px;
+            height: 170px;
+            box-shadow: 0px 0px 12px rgba(0, 255, 255, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            text-align: center;
+            cursor: pointer;
+            background-color: var(--card-bg);
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        .element:hover {
+            border: 1px solid var(--primary);
+            box-shadow: 0px 0px 30px var(--primary);
+        }
+
+        .element .number {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .element .symbol {
+            position: absolute;
+            top: 40px;
+            left: 0;
+            right: 0;
+            font-size: 50px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .element .name-th {
+            position: absolute;
+            bottom: 35px;
+            left: 0;
+            right: 0;
+            font-size: 13px;
+        }
+
+        .element .mass {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            font-size: 11px;
+            color: #888;
+        }
+
+        /* Sidebar - ข้อมูลต้องขึ้นตรงนี้ */
+        #sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 350px;
+            height: 100%;
+            background: var(--sidebar-bg);
+            border-left: 3px solid var(--primary);
+            padding: 40px 25px;
+            box-sizing: border-box;
+            transition: right 0.4s cubic-bezier(0.1, 0.7, 1.0, 0.1);
+            z-index: 2000; /* ต้องอยู่เหนือ 3D Canvas */
+            overflow-y: auto;
+            box-shadow: -10px 0 50px rgba(0,0,0,0.8);
+        }
+
+        #sidebar.open { right: 0; }
+
+        .close-btn {
+            color: #ff3e60;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        #side-content h1 { font-size: 90px; margin: 0; color: var(--primary); line-height: 1; }
+        #side-content h2 { font-size: 30px; margin: 5px 0; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .data-row { margin: 18px 0; }
+        .data-row label { display: block; font-size: 12px; color: #666; text-transform: uppercase; }
+        .data-row span { font-size: 18px; color: #eee; }
+
+        #container { width: 100%; height: 100%; }
+    </style>
 </head>
 <body>
 
-<div id="menu">
-<button onclick="transform(targets.table)">Table</button>
-<button onclick="transform(targets.sphere)">Sphere</button>
-<button onclick="transform(targets.helix)">Helix</button>
-<button onclick="transform(targets.grid)">Grid</button>
-</div>
+    <div id="menu">
+        <button id="table" class="active">Table</button>
+        <button id="sphere">Sphere</button>
+        <button id="helix">Helix</button>
+        <button id="grid">Grid</button>
+    </div>
 
-<div id="infoPanel"></div>
+    <!-- Sidebar สำหรับแสดงข้อมูล -->
+    <div id="sidebar">
+        <div class="close-btn" onclick="closeSidebar()">× ปิดหน้าต่าง</div>
+        <div id="side-content">
+            <h1 id="s-symbol">H</h1>
+            <h2 id="s-name">Hydrogen</h2>
+            <div class="data-row"><label>ชื่อภาษาไทย</label><span id="s-name-th">ไฮโดรเจน</span></div>
+            <div class="data-row"><label>เลขอะตอม (Atomic Number)</label><span id="s-num">1</span></div>
+            <div class="data-row"><label>มวลอะตอม (Atomic Mass)</label><span id="s-mass">1.008</span></div>
+            <div class="data-row"><label>กลุ่มธาตุ (Category)</label><span id="s-cat">Nonmetal</span></div>
+            <div class="data-row"><label>จุดหลอมเหลว</label><span id="s-melt">-259.1 °C</span></div>
+            <div class="data-row"><label>จุดเดือด</label><span id="s-boil">-252.9 °C</span></div>
+            <div class="data-row"><label>การจัดเรียงอิเล็กตรอน</label><span id="s-config">1s¹</span></div>
+        </div>
+    </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://threejs.org/examples/js/renderers/CSS3DRenderer.js"></script>
-<script src="https://threejs.org/examples/js/controls/TrackballControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    <div id="container"></div>
 
-<script>
-const elementData = [
-{"number":1,"symbol":"H","name":"Hydrogen","mass":"1.008","category":"Nonmetal"},
-{"number":2,"symbol":"He","name":"Helium","mass":"4.0026","category":"Noble Gas"},
-{"number":3,"symbol":"Li","name":"Lithium","mass":"6.94","category":"Alkali Metal"},
-{"number":4,"symbol":"Be","name":"Beryllium","mass":"9.0122","category":"Alkaline Earth Metal"},
-{"number":5,"symbol":"B","name":"Boron","mass":"10.81","category":"Metalloid"},
-{"number":6,"symbol":"C","name":"Carbon","mass":"12.011","category":"Nonmetal"},
-{"number":7,"symbol":"N","name":"Nitrogen","mass":"14.007","category":"Nonmetal"},
-{"number":8,"symbol":"O","name":"Oxygen","mass":"15.999","category":"Nonmetal"},
-{"number":9,"symbol":"F","name":"Fluorine","mass":"18.998","category":"Halogen"},
-{"number":10,"symbol":"Ne","name":"Neon","mass":"20.180","category":"Noble Gas"},
-{"number":11,"symbol":"Na","name":"Sodium","mass":"22.990","category":"Alkali Metal"},
-{"number":12,"symbol":"Mg","name":"Magnesium","mass":"24.305","category":"Alkaline Earth Metal"},
-{"number":13,"symbol":"Al","name":"Aluminium","mass":"26.982","category":"Post-transition Metal"},
-{"number":14,"symbol":"Si","name":"Silicon","mass":"28.085","category":"Metalloid"},
-{"number":15,"symbol":"P","name":"Phosphorus","mass":"30.974","category":"Nonmetal"},
-{"number":16,"symbol":"S","name":"Sulfur","mass":"32.06","category":"Nonmetal"},
-{"number":17,"symbol":"Cl","name":"Chlorine","mass":"35.45","category":"Halogen"},
-{"number":18,"symbol":"Ar","name":"Argon","mass":"39.948","category":"Noble Gas"},
-{"number":19,"symbol":"K","name":"Potassium","mass":"39.098","category":"Alkali Metal"},
-{"number":20,"symbol":"Ca","name":"Calcium","mass":"40.078","category":"Alkaline Earth Metal"},
-{"number":21,"symbol":"Sc","name":"Scandium","mass":"44.956","category":"Transition Metal"},
-{"number":22,"symbol":"Ti","name":"Titanium","mass":"47.867","category":"Transition Metal"},
-{"number":23,"symbol":"V","name":"Vanadium","mass":"50.942","category":"Transition Metal"},
-{"number":24,"symbol":"Cr","name":"Chromium","mass":"51.996","category":"Transition Metal"},
-{"number":25,"symbol":"Mn","name":"Manganese","mass":"54.938","category":"Transition Metal"},
-{"number":26,"symbol":"Fe","name":"Iron","mass":"55.845","category":"Transition Metal"},
-{"number":27,"symbol":"Co","name":"Cobalt","mass":"58.933","category":"Transition Metal"},
-{"number":28,"symbol":"Ni","name":"Nickel","mass":"58.693","category":"Transition Metal"},
-{"number":29,"symbol":"Cu","name":"Copper","mass":"63.546","category":"Transition Metal"},
-{"number":30,"symbol":"Zn","name":"Zinc","mass":"65.38","category":"Transition Metal"},
-{"number":31,"symbol":"Ga","name":"Gallium","mass":"69.723","category":"Post-transition Metal"},
-{"number":32,"symbol":"Ge","name":"Germanium","mass":"72.630","category":"Metalloid"},
-{"number":33,"symbol":"As","name":"Arsenic","mass":"74.922","category":"Metalloid"},
-{"number":34,"symbol":"Se","name":"Selenium","mass":"78.971","category":"Nonmetal"},
-{"number":35,"symbol":"Br","name":"Bromine","mass":"79.904","category":"Halogen"},
-{"number":36,"symbol":"Kr","name":"Krypton","mass":"83.798","category":"Noble Gas"},
-{"number":37,"symbol":"Rb","name":"Rubidium","mass":"85.468","category":"Alkali Metal"},
-{"number":38,"symbol":"Sr","name":"Strontium","mass":"87.62","category":"Alkaline Earth Metal"},
-{"number":39,"symbol":"Y","name":"Yttrium","mass":"88.906","category":"Transition Metal"},
-{"number":40,"symbol":"Zr","name":"Zirconium","mass":"91.224","category":"Transition Metal"},
-{"number":41,"symbol":"Nb","name":"Niobium","mass":"92.906","category":"Transition Metal"},
-{"number":42,"symbol":"Mo","name":"Molybdenum","mass":"95.95","category":"Transition Metal"},
-{"number":43,"symbol":"Tc","name":"Technetium","mass":"98","category":"Transition Metal"},
-{"number":44,"symbol":"Ru","name":"Ruthenium","mass":"101.07","category":"Transition Metal"},
-{"number":45,"symbol":"Rh","name":"Rhodium","mass":"102.91","category":"Transition Metal"},
-{"number":46,"symbol":"Pd","name":"Palladium","mass":"106.42","category":"Transition Metal"},
-{"number":47,"symbol":"Ag","name":"Silver","mass":"107.87","category":"Transition Metal"},
-{"number":48,"symbol":"Cd","name":"Cadmium","mass":"112.41","category":"Transition Metal"},
-{"number":49,"symbol":"In","name":"Indium","mass":"114.82","category":"Post-transition Metal"},
-{"number":50,"symbol":"Sn","name":"Tin","mass":"118.71","category":"Post-transition Metal"},
-{"number":51,"symbol":"Sb","name":"Antimony","mass":"121.76","category":"Metalloid"},
-{"number":52,"symbol":"Te","name":"Tellurium","mass":"127.60","category":"Metalloid"},
-{"number":53,"symbol":"I","name":"Iodine","mass":"126.90","category":"Halogen"},
-{"number":54,"symbol":"Xe","name":"Xenon","mass":"131.29","category":"Noble Gas"},
-{"number":55,"symbol":"Cs","name":"Cesium","mass":"132.91","category":"Alkali Metal"},
-{"number":56,"symbol":"Ba","name":"Barium","mass":"137.33","category":"Alkaline Earth Metal"},
-{"number":57,"symbol":"La","name":"Lanthanum","mass":"138.91","category":"Lanthanide"},
-{"number":58,"symbol":"Ce","name":"Cerium","mass":"140.12","category":"Lanthanide"},
-{"number":59,"symbol":"Pr","name":"Praseodymium","mass":"140.91","category":"Lanthanide"},
-{"number":60,"symbol":"Nd","name":"Neodymium","mass":"144.24","category":"Lanthanide"},
-{"number":61,"symbol":"Pm","name":"Promethium","mass":"145","category":"Lanthanide"},
-{"number":62,"symbol":"Sm","name":"Samarium","mass":"150.36","category":"Lanthanide"},
-{"number":63,"symbol":"Eu","name":"Europium","mass":"151.96","category":"Lanthanide"},
-{"number":64,"symbol":"Gd","name":"Gadolinium","mass":"157.25","category":"Lanthanide"},
-{"number":65,"symbol":"Tb","name":"Terbium","mass":"158.93","category":"Lanthanide"},
-{"number":66,"symbol":"Dy","name":"Dysprosium","mass":"162.50","category":"Lanthanide"},
-{"number":67,"symbol":"Ho","name":"Holmium","mass":"164.93","category":"Lanthanide"},
-{"number":68,"symbol":"Er","name":"Erbium","mass":"167.26","category":"Lanthanide"},
-{"number":69,"symbol":"Tm","name":"Thulium","mass":"168.93","category":"Lanthanide"},
-{"number":70,"symbol":"Yb","name":"Ytterbium","mass":"173.05","category":"Lanthanide"},
-{"number":71,"symbol":"Lu","name":"Lutetium","mass":"174.97","category":"Lanthanide"},
-{"number":72,"symbol":"Hf","name":"Hafnium","mass":"178.49","category":"Transition Metal"},
-{"number":73,"symbol":"Ta","name":"Tantalum","mass":"180.95","category":"Transition Metal"},
-{"number":74,"symbol":"W","name":"Tungsten","mass":"183.84","category":"Transition Metal"},
-{"number":75,"symbol":"Re","name":"Rhenium","mass":"186.21","category":"Transition Metal"},
-{"number":76,"symbol":"Os","name":"Osmium","mass":"190.23","category":"Transition Metal"},
-{"number":77,"symbol":"Ir","name":"Iridium","mass":"192.22","category":"Transition Metal"},
-{"number":78,"symbol":"Pt","name":"Platinum","mass":"195.08","category":"Transition Metal"},
-{"number":79,"symbol":"Au","name":"Gold","mass":"196.97","category":"Transition Metal"},
-{"number":80,"symbol":"Hg","name":"Mercury","mass":"200.59","category":"Transition Metal"},
-{"number":81,"symbol":"Tl","name":"Thallium","mass":"204.38","category":"Post-transition Metal"},
-{"number":82,"symbol":"Pb","name":"Lead","mass":"207.2","category":"Post-transition Metal"},
-{"number":83,"symbol":"Bi","name":"Bismuth","mass":"208.98","category":"Post-transition Metal"},
-{"number":84,"symbol":"Po","name":"Polonium","mass":"209","category":"Metalloid"},
-{"number":85,"symbol":"At","name":"Astatine","mass":"210","category":"Halogen"},
-{"number":86,"symbol":"Rn","name":"Radon","mass":"222","category":"Noble Gas"},
-{"number":87,"symbol":"Fr","name":"Francium","mass":"223","category":"Alkali Metal"},
-{"number":88,"symbol":"Ra","name":"Radium","mass":"226","category":"Alkaline Earth Metal"},
-{"number":89,"symbol":"Ac","name":"Actinium","mass":"227","category":"Actinide"},
-{"number":90,"symbol":"Th","name":"Thorium","mass":"232.04","category":"Actinide"},
-{"number":91,"symbol":"Pa","name":"Protactinium","mass":"231.04","category":"Actinide"},
-{"number":92,"symbol":"U","name":"Uranium","mass":"238.03","category":"Actinide"},
-{"number":93,"symbol":"Np","name":"Neptunium","mass":"237","category":"Actinide"},
-{"number":94,"symbol":"Pu","name":"Plutonium","mass":"244","category":"Actinide"},
-{"number":95,"symbol":"Am","name":"Americium","mass":"243","category":"Actinide"},
-{"number":96,"symbol":"Cm","name":"Curium","mass":"247","category":"Actinide"},
-{"number":97,"symbol":"Bk","name":"Berkelium","mass":"247","category":"Actinide"},
-{"number":98,"symbol":"Cf","name":"Californium","mass":"251","category":"Actinide"},
-{"number":99,"symbol":"Es","name":"Einsteinium","mass":"252","category":"Actinide"},
-{"number":100,"symbol":"Fm","name":"Fermium","mass":"257","category":"Actinide"},
-{"number":101,"symbol":"Md","name":"Mendelevium","mass":"258","category":"Actinide"},
-{"number":102,"symbol":"No","name":"Nobelium","mass":"259","category":"Actinide"},
-{"number":103,"symbol":"Lr","name":"Lawrencium","mass":"266","category":"Actinide"},
-{"number":104,"symbol":"Rf","name":"Rutherfordium","mass":"267","category":"Transition Metal"},
-{"number":105,"symbol":"Db","name":"Dubnium","mass":"268","category":"Transition Metal"},
-{"number":106,"symbol":"Sg","name":"Seaborgium","mass":"269","category":"Transition Metal"},
-{"number":107,"symbol":"Bh","name":"Bohrium","mass":"270","category":"Transition Metal"},
-{"number":108,"symbol":"Hs","name":"Hassium","mass":"277","category":"Transition Metal"},
-{"number":109,"symbol":"Mt","name":"Meitnerium","mass":"278","category":"Unknown"},
-{"number":110,"symbol":"Ds","name":"Darmstadtium","mass":"281","category":"Unknown"},
-{"number":111,"symbol":"Rg","name":"Roentgenium","mass":"282","category":"Unknown"},
-{"number":112,"symbol":"Cn","name":"Copernicium","mass":"285","category":"Transition Metal"},
-{"number":113,"symbol":"Nh","name":"Nihonium","mass":"286","category":"Post-transition Metal"},
-{"number":114,"symbol":"Fl","name":"Flerovium","mass":"289","category":"Post-transition Metal"},
-{"number":115,"symbol":"Mc","name":"Moscovium","mass":"290","category":"Post-transition Metal"},
-{"number":116,"symbol":"Lv","name":"Livermorium","mass":"293","category":"Post-transition Metal"},
-{"number":117,"symbol":"Ts","name":"Tennessine","mass":"294","category":"Halogen"},
-{"number":118,"symbol":"Og","name":"Oganesson","mass":"294","category":"Noble Gas"}
-];
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
 
-let camera, scene, renderer, controls;
-const objects=[];
-const targets={table:[],sphere:[],helix:[],grid:[]};
+    <script>
+        // ข้อมูลธาตุ 118 ตัวที่สมบูรณ์ที่สุด [Symbol, EngName, ThaiName, Mass, Col, Row, Category, Config, Melting, Boiling]
+        const elements = [
+            ["H", "Hydrogen", "ไฮโดรเจน", "1.008", 1, 1, "Nonmetal", "1s¹", "-259.1", "-252.9"],
+            ["He", "Helium", "ฮีเลียม", "4.0026", 18, 1, "Noble Gas", "1s²", "-272.2", "-268.9"],
+            ["Li", "Lithium", "ลิเทียม", "6.94", 1, 2, "Alkali Metal", "[He] 2s¹", "180.5", "1342"],
+            ["Be", "Beryllium", "เบริลเลียม", "9.0122", 2, 2, "Alkaline Earth", "[He] 2s²", "1287", "2470"],
+            ["B", "Boron", "โบรอน", "10.81", 13, 2, "Metalloid", "[He] 2s² 2p¹", "2075", "4000"],
+            ["C", "Carbon", "คาร์บอน", "12.011", 14, 2, "Nonmetal", "[He] 2s² 2p²", "3550", "4827"],
+            ["N", "Nitrogen", "ไนโตรเจน", "14.007", 15, 2, "Nonmetal", "[He] 2s² 2p³", "-210.1", "-195.8"],
+            ["O", "Oxygen", "ออกซิเจน", "15.999", 16, 2, "Nonmetal", "[He] 2s² 2p⁴", "-218.3", "-183.0"],
+            ["F", "Fluorine", "ฟลูออรีน", "18.998", 17, 2, "Halogen", "[He] 2s² 2p⁵", "-219.6", "-188.1"],
+            ["Ne", "Neon", "นีออน", "20.180", 18, 2, "Noble Gas", "[He] 2s² 2p⁶", "-248.6", "-246.1"],
+            ["Na", "Sodium", "โซเดียม", "22.990", 1, 3, "Alkali Metal", "[Ne] 3s¹", "97.72", "883"],
+            ["Mg", "Magnesium", "แมกนีเซียม", "24.305", 2, 3, "Alkaline Earth", "[Ne] 3s²", "650", "1090"],
+            ["Al", "Aluminum", "อะลูมิเนียม", "26.982", 13, 3, "Post-transition", "[Ne] 3s² 3p¹", "660.3", "2470"],
+            ["Si", "Silicon", "ซิลิคอน", "28.085", 14, 3, "Metalloid", "[Ne] 3s² 3p²", "1414", "2900"],
+            ["P", "Phosphorus", "ฟอสฟอรัส", "30.974", 15, 3, "Nonmetal", "[Ne] 3s² 3p³", "44.1", "280.5"],
+            ["S", "Sulfur", "กำมะถัน", "32.06", 16, 3, "Nonmetal", "[Ne] 3s² 3p⁴", "115.2", "444.6"],
+            ["Cl", "Chlorine", "คลอรีน", "35.45", 17, 3, "Halogen", "[Ne] 3s² 3p⁵", "-101.5", "-34.04"],
+            ["Ar", "Argon", "อาร์กอน", "39.948", 18, 3, "Noble Gas", "[Ne] 3s² 3p⁶", "-189.3", "-185.8"],
+            ["K", "Potassium", "โพแทสเซียม", "39.098", 1, 4, "Alkali Metal", "[Ar] 4s¹", "63.38", "759"],
+            ["Ca", "Calcium", "แคลเซียม", "40.078", 2, 4, "Alkaline Earth", "[Ar] 4s²", "842", "1484"],
+            ["Sc", "Scandium", "สแกนเดียม", "44.956", 3, 4, "Transition Metal", "[Ar] 3d¹ 4s²", "1541", "2836"],
+            ["Ti", "Titanium", "ไทเทเนียม", "47.867", 4, 4, "Transition Metal", "[Ar] 3d² 4s²", "1668", "3287"],
+            ["V", "Vanadium", "วานาเดียม", "50.942", 5, 4, "Transition Metal", "[Ar] 3d³ 4s²", "1910", "3407"],
+            ["Cr", "Chromium", "โครเมียม", "51.996", 6, 4, "Transition Metal", "[Ar] 3d⁵ 4s¹", "1907", "2671"],
+            ["Mn", "Manganese", "แมงกานีส", "54.938", 7, 4, "Transition Metal", "[Ar] 3d⁵ 4s²", "1246", "2061"],
+            ["Fe", "Iron", "เหล็ก", "55.845", 8, 4, "Transition Metal", "[Ar] 3d⁶ 4s²", "1538", "2861"],
+            ["Co", "Cobalt", "โคบอลต์", "58.933", 9, 4, "Transition Metal", "[Ar] 3d⁷ 4s²", "1495", "2927"],
+            ["Ni", "Nickel", "นิกเกิล", "58.693", 10, 4, "Transition Metal", "[Ar] 3d⁸ 4s²", "1455", "2730"],
+            ["Cu", "Copper", "ทองแดง", "63.546", 11, 4, "Transition Metal", "[Ar] 3d¹⁰ 4s¹", "1085", "2562"],
+            ["Zn", "Zinc", "สังกะสี", "65.38", 12, 4, "Transition Metal", "[Ar] 3d¹⁰ 4s²", "419.5", "907"],
+            ["Ga", "Gallium", "แกลเลียม", "69.723", 13, 4, "Post-transition", "[Ar] 3d¹⁰ 4s² 4p¹", "29.76", "2204"],
+            ["Ge", "Germanium", "เจอร์เมเนียม", "72.63", 14, 4, "Metalloid", "[Ar] 3d¹⁰ 4s² 4p²", "938.2", "2833"],
+            ["As", "Arsenic", "สารหนู", "74.922", 15, 4, "Metalloid", "[Ar] 3d¹⁰ 4s² 4p³", "817", "614"],
+            ["Se", "Selenium", "ซีลีเนียม", "78.971", 16, 4, "Nonmetal", "[Ar] 3d¹⁰ 4s² 4p⁴", "221", "685"],
+            ["Br", "Bromine", "โบรมีน", "79.904", 17, 4, "Halogen", "[Ar] 3d¹⁰ 4s² 4p⁵", "-7.2", "58.8"],
+            ["Kr", "Krypton", "คริปตอน", "83.798", 18, 4, "Noble Gas", "[Ar] 3d¹⁰ 4s² 4p⁶", "-157.4", "-153.2"],
+            ["Rb", "Rubidium", "รูบิเดียม", "85.468", 1, 5, "Alkali Metal", "[Kr] 5s¹", "39.31", "688"],
+            ["Sr", "Strontium", "สตรอนเชียม", "87.62", 2, 5, "Alkaline Earth", "[Kr] 5s²", "777", "1382"],
+            ["Y", "Yttrium", "อิตเทรียม", "88.906", 3, 5, "Transition Metal", "[Kr] 4d¹ 5s²", "1526", "3336"],
+            ["Zr", "Zirconium", "เซอร์โคเนียม", "91.224", 4, 5, "Transition Metal", "[Kr] 4d² 5s²", "1855", "4409"],
+            ["Nb", "Niobium", "ไนโอเบียม", "92.906", 5, 5, "Transition Metal", "[Kr] 4d⁴ 5s¹", "2477", "4744"],
+            ["Mo", "Molybdenum", "โมลิบดีนัม", "95.95", 6, 5, "Transition Metal", "[Kr] 4d⁵ 5s¹", "2623", "4639"],
+            ["Tc", "Technetium", "เทคนีเชียม", "98", 7, 5, "Transition Metal", "[Kr] 4d⁵ 5s²", "2157", "4265"],
+            ["Ru", "Ruthenium", "รูทีเนียม", "101.07", 8, 5, "Transition Metal", "[Kr] 4d⁷ 5s¹", "2334", "4150"],
+            ["Rh", "Rhodium", "โรเดียม", "102.91", 9, 5, "Transition Metal", "[Kr] 4d⁸ 5s¹", "1964", "3695"],
+            ["Pd", "Palladium", "พัลลาเดียม", "106.42", 10, 5, "Transition Metal", "[Kr] 4d¹⁰", "1555", "2963"],
+            ["Ag", "Silver", "เงิน", "107.87", 11, 5, "Transition Metal", "[Kr] 4d¹⁰ 5s¹", "961.8", "2162"],
+            ["Cd", "Cadmium", "แคดเมียม", "112.41", 12, 5, "Transition Metal", "[Kr] 4d¹⁰ 5s²", "321.1", "767"],
+            ["In", "Indium", "อินเดียม", "114.82", 13, 5, "Post-transition", "[Kr] 4d¹⁰ 5s² 5p¹", "156.6", "2072"],
+            ["Sn", "Tin", "ดีบุก", "118.71", 14, 5, "Post-transition", "[Kr] 4d¹⁰ 5s² 5p²", "231.9", "2602"],
+            ["Sb", "Antimony", "พลวง", "121.76", 15, 5, "Metalloid", "[Kr] 4d¹⁰ 5s² 5p³", "630.6", "1587"],
+            ["Te", "Tellurium", "เทลลูเรียม", "127.60", 16, 5, "Metalloid", "[Kr] 4d¹⁰ 5s² 5p⁴", "449.5", "988"],
+            ["I", "Iodine", "ไอโอดีน", "126.90", 17, 5, "Halogen", "[Kr] 4d¹⁰ 5s² 5p⁵", "113.7", "184.3"],
+            ["Xe", "Xenon", "ซีนอน", "131.29", 18, 5, "Noble Gas", "[Kr] 4d¹⁰ 5s² 5p⁶", "-111.7", "-108.1"],
+            ["Cs", "Cesium", "ซีเซียม", "132.91", 1, 6, "Alkali Metal", "[Xe] 6s¹", "28.44", "671"],
+            ["Ba", "Barium", "แบเรียม", "137.33", 2, 6, "Alkaline Earth", "[Xe] 6s²", "727", "1897"],
+            ["La", "Lanthanum", "แลนทาหนัม", "138.91", 4, 9, "Lanthanide", "[Xe] 5d¹ 6s²", "920", "3464"],
+            ["Ce", "Cerium", "ซีเรียม", "140.12", 5, 9, "Lanthanide", "[Xe] 4f¹ 5d¹ 6s²", "795", "3443"],
+            ["Pr", "Praseodymium", "พราซีโอดีเมียม", "140.91", 6, 9, "Lanthanide", "[Xe] 4f³ 6s²", "935", "3520"],
+            ["Nd", "Neodymium", "นีโอดิเมียม", "144.24", 7, 9, "Lanthanide", "[Xe] 4f⁴ 6s²", "1024", "3074"],
+            ["Pm", "Promethium", "โพรมีเทียม", "145", 8, 9, "Lanthanide", "[Xe] 4f⁵ 6s²", "1042", "3000"],
+            ["Sm", "Samarium", "ซาแมเรียม", "150.36", 9, 9, "Lanthanide", "[Xe] 4f⁶ 6s²", "1072", "1794"],
+            ["Eu", "Europium", "ยูโรเปียม", "151.96", 10, 9, "Lanthanide", "[Xe] 4f⁷ 6s²", "822", "1529"],
+            ["Gd", "Gadolinium", "กาดิลิเนียม", "157.25", 11, 9, "Lanthanide", "[Xe] 4f⁷ 5d¹ 6s²", "1312", "3273"],
+            ["Tb", "Terbium", "เทอร์เบียม", "158.93", 12, 9, "Lanthanide", "[Xe] 4f⁹ 6s²", "1356", "3230"],
+            ["Dy", "Dysprosium", "ดิสโพรเซียม", "162.50", 13, 9, "Lanthanide", "[Xe] 4f¹⁰ 6s²", "1407", "2567"],
+            ["Ho", "Holmium", "โฮลเมียม", "164.93", 14, 9, "Lanthanide", "[Xe] 4f¹¹ 6s²", "1474", "2700"],
+            ["Er", "Erbium", "เออร์เบียม", "167.26", 15, 9, "Lanthanide", "[Xe] 4f¹² 6s²", "1529", "2868"],
+            ["Tm", "Thulium", "ทูเลียม", "168.93", 16, 9, "Lanthanide", "[Xe] 4f¹³ 6s²", "1545", "1950"],
+            ["Yb", "Ytterbium", "อิตเทอร์เบียม", "173.05", 17, 9, "Lanthanide", "[Xe] 4f¹⁴ 6s²", "824", "1196"],
+            ["Lu", "Lutetium", "ลูทีเชียม", "174.97", 18, 9, "Lanthanide", "[Xe] 4f¹⁴ 5d¹ 6s²", "1663", "3402"],
+            ["Hf", "Hafnium", "แฮฟเนียม", "178.49", 4, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d² 6s²", "2233", "4603"],
+            ["Ta", "Tantalum", "แทนทาลัม", "180.95", 5, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d³ 6s²", "3017", "5458"],
+            ["W", "Tungsten", "วุลแฟรม", "183.84", 6, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d⁴ 6s²", "3422", "5555"],
+            ["Re", "Rhenium", "รีเนียม", "186.21", 7, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d⁵ 6s²", "3186", "5596"],
+            ["Os", "Osmium", "ออสเมียม", "190.23", 8, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d⁶ 6s²", "3033", "5012"],
+            ["Ir", "Iridium", "อิริเดียม", "192.22", 9, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d⁷ 6s²", "2446", "4428"],
+            ["Pt", "Platinum", "แพลทินัม", "195.08", 10, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d⁹ 6s¹", "1768", "3825"],
+            ["Au", "Gold", "ทองคำ", "196.97", 11, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", "1064", "2856"],
+            ["Hg", "Mercury", "ปรอท", "200.59", 12, 6, "Transition Metal", "[Xe] 4f¹⁴ 5d¹⁰ 6s²", "-38.83", "356.7"],
+            ["Tl", "Thallium", "แทลเลียม", "204.38", 13, 6, "Post-transition", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹", "304", "1473"],
+            ["Pb", "Lead", "ตะกั่ว", "207.2", 14, 6, "Post-transition", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", "327.5", "1749"],
+            ["Bi", "Bismuth", "บิสมัท", "208.98", 15, 6, "Post-transition", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³", "271.4", "1564"],
+            ["Po", "Polonium", "พอโลเนียม", "209", 16, 6, "Post-transition", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴", "254", "962"],
+            ["At", "Astatine", "แอสทาทีน", "210", 17, 6, "Halogen", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵", "302", "337"],
+            ["Rn", "Radon", "เรดอน", "222", 18, 6, "Noble Gas", "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶", "-71", "-61.7"],
+            ["Fr", "Francium", "แฟรนเซียม", "223", 1, 7, "Alkali Metal", "[Rn] 7s¹", "27", "677"],
+            ["Ra", "Radium", "เรเดียม", "226", 2, 7, "Alkaline Earth", "[Rn] 7s²", "700", "1737"],
+            ["Ac", "Actinium", "แอกทิเนียม", "227", 4, 10, "Actinide", "[Rn] 6d¹ 7s²", "1050", "3198"],
+            ["Th", "Thorium", "ทอเรียม", "232.04", 5, 10, "Actinide", "[Rn] 6d² 7s²", "1750", "4788"],
+            ["Pa", "Protactinium", "โพรแทกทิเนียม", "231.04", 6, 10, "Actinide", "[Rn] 5f² 6d¹ 7s²", "1568", "4027"],
+            ["U", "Uranium", "ยูเรเนียม", "238.03", 7, 10, "Actinide", "[Rn] 5f³ 6d¹ 7s²", "1132", "4131"],
+            ["Np", "Neptunium", "เนปทูเนียม", "237", 8, 10, "Actinide", "[Rn] 5f⁴ 6d¹ 7s²", "644", "3902"],
+            ["Pu", "Plutonium", "พลูโทเนียม", "244", 9, 10, "Actinide", "[Rn] 5f⁶ 7s²", "639", "3228"],
+            ["Am", "Americium", "อะเมริเซียม", "243", 10, 10, "Actinide", "[Rn] 5f⁷ 7s²", "1176", "2607"],
+            ["Cm", "Curium", "คูเรียม", "247", 11, 10, "Actinide", "[Rn] 5f⁷ 6d¹ 7s²", "1345", "3110"],
+            ["Bk", "Berkelium", "เบอร์คีเลียม", "247", 12, 10, "Actinide", "[Rn] 5f⁹ 7s²", "986", "2627"],
+            ["Cf", "Californium", "แคลิฟอร์เนียม", "251", 13, 10, "Actinide", "[Rn] 5f¹⁰ 7s²", "900", "1470"],
+            ["Es", "Einsteinium", "ไอน์สไตเนียม", "252", 14, 10, "Actinide", "[Rn] 5f¹¹ 7s²", "860", "-"],
+            ["Fm", "Fermium", "เฟอร์เมียม", "257", 15, 10, "Actinide", "[Rn] 5f¹² 7s²", "1527", "-"],
+            ["Md", "Mendelevium", "เมนเดลีเวียม", "258", 16, 10, "Actinide", "[Rn] 5f¹³ 7s²", "827", "-"],
+            ["No", "Nobelium", "โนเบเลียม", "259", 17, 10, "Actinide", "[Rn] 5f¹⁴ 7s²", "827", "-"],
+            ["Lr", "Lawrencium", "ลอว์เรนเชียม", "262", 18, 10, "Actinide", "[Rn] 5f¹⁴ 7s² 7p¹", "1627", "-"],
+            ["Rf", "Rutherfordium", "รัทเทอร์ฟอร์เดียม", "267", 4, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d² 7s²", "2100", "-"],
+            ["Db", "Dubnium", "ดับเนียม", "268", 5, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d³ 7s²", "-", "-"],
+            ["Sg", "Seaborgium", "ซีบอร์เกียม", "269", 6, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d⁴ 7s²", "-", "-"],
+            ["Bh", "Bohrium", "โบเรียม", "270", 7, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d⁵ 7s²", "-", "-"],
+            ["Hs", "Hassium", "ฮัสเซียม", "269", 8, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d⁶ 7s²", "-", "-"],
+            ["Mt", "Meitnerium", "ไมต์เนเรียม", "278", 9, 7, "Unknown", "[Rn] 5f¹⁴ 6d⁷ 7s²", "-", "-"],
+            ["Ds", "Darmstadtium", "ดาร์มสตัดเทียม", "281", 10, 7, "Unknown", "[Rn] 5f¹⁴ 6d⁸ 7s²", "-", "-"],
+            ["Rg", "Roentgenium", "เรินต์เกเนียม", "281", 11, 7, "Unknown", "[Rn] 5f¹⁴ 6d⁹ 7s²", "-", "-"],
+            ["Cn", "Copernicium", "โครเปอร์นิเซียม", "285", 12, 7, "Transition Metal", "[Rn] 5f¹⁴ 6d¹⁰ 7s²", "-", "67"],
+            ["Nh", "Nihonium", "นิโฮเนียม", "286", 13, 7, "Unknown", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹", "430", "1100"],
+            ["Fl", "Flerovium", "ฟลีโรเวียม", "289", 14, 7, "Post-transition", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²", "67", "150"],
+            ["Mc", "Moscovium", "มอสโกเวียม", "289", 15, 7, "Unknown", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³", "400", "1100"],
+            ["Lv", "Livermorium", "ลิเวอร์มอเรียม", "293", 16, 7, "Unknown", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴", "400", "800"],
+            ["Ts", "Tennessine", "เทนเนสซีน", "294", 17, 7, "Unknown", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵", "400", "550"],
+            ["Og", "Oganesson", "ออกาเนสซอน", "294", 18, 7, "Noble Gas", "[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶", "80", "80"]
+        ];
 
-init(); animate();
+        let camera, scene, renderer, controls;
+        const objects = [];
+        const targets = { table: [], sphere: [], helix: [], grid: [] };
 
-function init(){
- camera=new THREE.PerspectiveCamera(40,window.innerWidth/window.innerHeight,1,10000);
- camera.position.z=3000;
- scene=new THREE.Scene();
+        init();
+        animate();
 
- elementData.forEach((el,i)=>{
-  const div=document.createElement('div');
-  div.className='element';
-  div.onclick=()=>showInfo(el);
+        function init() {
+            camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 10000);
+            camera.position.z = 3000;
+            scene = new THREE.Scene();
 
-  div.innerHTML=`<div class="number">${el.number}</div>
-  <div class="symbol">${el.symbol}</div>
-  <div class="name">${el.name}</div>`;
+            // Create 3D Objects
+            for (let i = 0; i < elements.length; i++) {
+                const item = elements[i];
+                const element = document.createElement('div');
+                element.className = 'element';
+                
+                // เลขอะตอม
+                const number = document.createElement('div');
+                number.className = 'number';
+                number.textContent = i + 1;
+                element.appendChild(number);
 
-  const obj=new THREE.CSS3DObject(div);
-  obj.position.x=Math.random()*4000-2000;
-  obj.position.y=Math.random()*4000-2000;
-  obj.position.z=Math.random()*4000-2000;
-  scene.add(obj);
-  objects.push(obj);
+                // สัญลักษณ์
+                const symbol = document.createElement('div');
+                symbol.className = 'symbol';
+                symbol.textContent = item[0];
+                element.appendChild(symbol);
 
-  const table=new THREE.Object3D();
-  table.position.x=(i%18)*140-1260;
-  table.position.y=-(Math.floor(i/18))*180+900;
-  targets.table.push(table);
+                // ชื่อภาษาไทย
+                const nameTh = document.createElement('div');
+                nameTh.className = 'name-th';
+                nameTh.textContent = item[2];
+                element.appendChild(nameTh);
 
-  const sphere=new THREE.Object3D();
-  const phi=Math.acos(-1+(2*i)/118);
-  const theta=Math.sqrt(118*Math.PI)*phi;
-  sphere.position.setFromSphericalCoords(800,phi,theta);
-  targets.sphere.push(sphere);
+                // มวล
+                const mass = document.createElement('div');
+                mass.className = 'mass';
+                mass.textContent = item[3];
+                element.appendChild(mass);
 
-  const helix=new THREE.Object3D();
-  const thetaH=i*0.175+Math.PI;
-  const y=-(i*8)+450;
-  helix.position.setFromCylindricalCoords(900,thetaH,y);
-  targets.helix.push(helix);
+                // ระบบแสดงข้อมูลเมื่อคลิก (Direct function binding)
+                element.addEventListener('mousedown', (e) => e.stopPropagation());
+                element.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showDetails(i);
+                });
 
-  const grid=new THREE.Object3D();
-  grid.position.set((i%5)*400-800,(-(Math.floor(i/5)%5))*400+800,(Math.floor(i/25))*1000-2000);
-  targets.grid.push(grid);
- });
+                const objectCSS = new THREE.CSS3DObject(element);
+                objectCSS.position.x = Math.random() * 4000 - 2000;
+                objectCSS.position.y = Math.random() * 4000 - 2000;
+                objectCSS.position.z = Math.random() * 4000 - 2000;
+                scene.add(objectCSS);
+                objects.push(objectCSS);
 
- renderer=new THREE.CSS3DRenderer();
- renderer.setSize(window.innerWidth,window.innerHeight);
- document.body.appendChild(renderer.domElement);
+                // Table Layout
+                const targetTable = new THREE.Object3D();
+                targetTable.position.x = (item[4] * 140) - 1330;
+                targetTable.position.y = -(item[5] * 180) + 990;
+                targets.table.push(targetTable);
+            }
 
- controls=new THREE.TrackballControls(camera,renderer.domElement);
- transform(targets.sphere,2000);
-}
+            // Sphere Layout
+            const vector = new THREE.Vector3();
+            for (let i = 0, l = objects.length; i < l; i++) {
+                const phi = Math.acos(-1 + (2 * i) / l);
+                const theta = Math.sqrt(l * Math.PI) * phi;
+                const object = new THREE.Object3D();
+                object.position.setFromSphericalCoords(800, phi, theta);
+                vector.copy(object.position).multiplyScalar(2);
+                object.lookAt(vector);
+                targets.sphere.push(object);
+            }
 
-function transform(target,duration=2000){
- TWEEN.removeAll();
- objects.forEach((obj,i)=>{
-  const t=target[i];
-  new TWEEN.Tween(obj.position)
-   .to({x:t.position.x,y:t.position.y,z:t.position.z},duration)
-   .easing(TWEEN.Easing.Exponential.InOut)
-   .start();
- });
-}
+            // Helix Layout
+            for (let i = 0, l = objects.length; i < l; i++) {
+                const theta = i * 0.175 + Math.PI;
+                const y = -(i * 8) + 450;
+                const object = new THREE.Object3D();
+                object.position.setFromCylindricalCoords(900, theta, y);
+                vector.x = object.position.x * 2;
+                vector.y = object.position.y;
+                vector.z = object.position.z * 2;
+                object.lookAt(vector);
+                targets.helix.push(object);
+            }
 
-function showInfo(el){
- const panel=document.getElementById('infoPanel');
- panel.style.display='block';
- panel.innerHTML=`<h2>${el.name}</h2>
- <p><b>Symbol:</b> ${el.symbol}</p>
- <p><b>Atomic Number:</b> ${el.number}</p>
- <p><b>Atomic Mass:</b> ${el.mass}</p>
- <p><b>Category:</b> ${el.category}</p>`;
-}
+            // Grid Layout
+            for (let i = 0; i < objects.length; i++) {
+                const object = new THREE.Object3D();
+                object.position.x = ((i % 5) * 400) - 800;
+                object.position.y = (-(Math.floor(i / 5) % 5) * 400) + 800;
+                object.position.z = (Math.floor(i / 25)) * 1000 - 2000;
+                targets.grid.push(object);
+            }
 
-function animate(){
- requestAnimationFrame(animate);
- TWEEN.update();
- controls.update();
- renderer.render(scene,camera);
-}
-</script>
+            // Renderer Setup
+            renderer = new THREE.CSS3DRenderer();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('container').appendChild(renderer.domElement);
 
+            // Controls
+            controls = new THREE.TrackballControls(camera, renderer.domElement);
+            controls.minDistance = 500;
+            controls.maxDistance = 6000;
+            controls.addEventListener('change', render);
+
+            // Event Listeners for Nav
+            document.getElementById('table').onclick = () => transform(targets.table, 2000, 'table');
+            document.getElementById('sphere').onclick = () => transform(targets.sphere, 2000, 'sphere');
+            document.getElementById('helix').onclick = () => transform(targets.helix, 2000, 'helix');
+            document.getElementById('grid').onclick = () => transform(targets.grid, 2000, 'grid');
+
+            transform(targets.table, 2000, 'table');
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function transform(targetArray, duration, btnId) {
+            TWEEN.removeAll();
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            document.getElementById(btnId).classList.add('active');
+
+            objects.forEach((obj, i) => {
+                const target = targetArray[i];
+                new TWEEN.Tween(obj.position).to({ x: target.position.x, y: target.position.y, z: target.position.z }, Math.random() * duration + duration).easing(TWEEN.Easing.Exponential.InOut).start();
+                new TWEEN.Tween(obj.rotation).to({ x: target.rotation.x, y: target.rotation.y, z: target.rotation.z }, Math.random() * duration + duration).easing(TWEEN.Easing.Exponential.InOut).start();
+            });
+            new TWEEN.Tween(this).to({}, duration * 2).onUpdate(render).start();
+        }
+
+        // ฟังก์ชันหัวใจสำคัญ: แสดงข้อมูลใน Sidebar
+        window.showDetails = function(index) {
+            const data = elements[index];
+            document.getElementById('s-symbol').textContent = data[0];
+            document.getElementById('s-name').textContent = data[1];
+            document.getElementById('s-name-th').textContent = data[2];
+            document.getElementById('s-num').textContent = index + 1;
+            document.getElementById('s-mass').textContent = data[3];
+            document.getElementById('s-cat').textContent = data[6];
+            document.getElementById('s-config').textContent = data[7];
+            document.getElementById('s-melt').textContent = data[8] + (data[8] !== "-" ? " °C" : "");
+            document.getElementById('s-boil').textContent = data[9] + (data[9] !== "-" ? " °C" : "");
+            
+            document.getElementById('sidebar').classList.add('open');
+        };
+
+        window.closeSidebar = function() {
+            document.getElementById('sidebar').classList.remove('open');
+        };
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            render();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            TWEEN.update();
+            controls.update();
+        }
+
+        function render() {
+            renderer.render(scene, camera);
+        }
+    </script>
 </body>
 </html>
+
+```
